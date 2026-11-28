@@ -87,21 +87,69 @@ export async function getMeetingById(
   return (rows[0] as unknown as SacramentMeeting) ?? null;
 }
 
-// Mutation stubs: these will be wired to the database in Week 04.
-/* eslint-disable @typescript-eslint/no-unused-vars */
-export async function addMeeting(
-  _data: Omit<SacramentMeeting, "id">,
-): Promise<SacramentMeeting> {
-  throw new Error("addMeeting: database implementation coming in Week 04");
+export type MeetingInput = Omit<SacramentMeeting, "id">;
+
+function toParams(data: MeetingInput) {
+  return [
+    data.date,
+    data.meetingType,
+    data.presiding,
+    data.conducting,
+    data.announcements ?? [],
+    JSON.stringify(data.openingHymn),
+    data.openingPrayer,
+    JSON.stringify(data.wardBusiness),
+    data.stakeBusiness,
+    JSON.stringify(data.sacramentHymn),
+    JSON.stringify(data.speakers),
+    JSON.stringify(data.closingHymn),
+    data.closingPrayer,
+  ];
+}
+
+export async function addMeeting(data: MeetingInput): Promise<number> {
+  const sql = getSql();
+
+  const rows = await sql.query(
+    `INSERT INTO meetings (
+       date, meeting_type, presiding, conducting, announcements,
+       opening_hymn, opening_prayer, ward_business, stake_business,
+       sacrament_hymn, speakers, closing_hymn, closing_prayer
+     ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+     RETURNING id`,
+    toParams(data),
+  );
+
+  return Number(rows[0].id);
 }
 
 export async function updateMeeting(
-  _id: number,
-  _updates: Partial<SacramentMeeting>,
-): Promise<SacramentMeeting | null> {
-  throw new Error("updateMeeting: database implementation coming in Week 04");
+  id: number,
+  data: MeetingInput,
+): Promise<boolean> {
+  const sql = getSql();
+
+  const rows = await sql.query(
+    `UPDATE meetings SET
+       date = $2, meeting_type = $3, presiding = $4, conducting = $5,
+       announcements = $6, opening_hymn = $7, opening_prayer = $8,
+       ward_business = $9, stake_business = $10, sacrament_hymn = $11,
+       speakers = $12, closing_hymn = $13, closing_prayer = $14
+     WHERE id = $1
+     RETURNING id`,
+    [id, ...toParams(data)],
+  );
+
+  return rows.length > 0;
 }
 
-export async function deleteMeeting(_id: number): Promise<boolean> {
-  throw new Error("deleteMeeting: database implementation coming in Week 04");
+export async function deleteMeeting(id: number): Promise<boolean> {
+  const sql = getSql();
+
+  const rows = await sql.query(
+    `DELETE FROM meetings WHERE id = $1 RETURNING id`,
+    [id],
+  );
+
+  return rows.length > 0;
 }
