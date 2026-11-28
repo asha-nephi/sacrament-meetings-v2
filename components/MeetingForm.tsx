@@ -64,7 +64,11 @@ function Field({
       {type === "textarea" ? (
         <textarea {...common} rows={rows} defaultValue={values?.[name]} />
       ) : type === "select" ? (
-        <select {...common} defaultValue={values?.[name] ?? ""}>
+        <select
+          key={values?.[name] ?? ""}
+          {...common}
+          defaultValue={values?.[name] ?? ""}
+        >
           <option value="" disabled>
             Choose a type
           </option>
