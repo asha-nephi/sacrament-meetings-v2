@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Lora } from "next/font/google";
+import { WARD_NAME } from "@/lib/config";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import "./globals.css";
@@ -14,9 +15,27 @@ const lora = Lora({
   subsets: ["latin"],
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://sacrament-meetings-v2.vercel.app";
+
 export const metadata: Metadata = {
-  title: "Sacrament Meetings",
-  description: "Ward sacrament meeting schedules and agendas.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${WARD_NAME} | Sacrament Meetings`,
+    template: `%s | ${WARD_NAME} Sacrament Meetings`,
+  },
+  description: `View weekly sacrament meeting schedules, hymns, speakers, and ward business for ${WARD_NAME}.`,
+  openGraph: {
+    type: "website",
+    siteName: `${WARD_NAME} Sacrament Meetings`,
+    title: `${WARD_NAME} | Sacrament Meetings`,
+    description: `View weekly sacrament meeting schedules, hymns, speakers, and ward business for ${WARD_NAME}.`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${WARD_NAME} | Sacrament Meetings`,
+    description: `View weekly sacrament meeting schedules, hymns, speakers, and ward business for ${WARD_NAME}.`,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

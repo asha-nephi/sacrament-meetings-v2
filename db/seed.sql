@@ -89,3 +89,12 @@ INSERT INTO meetings (
   '[]',
   '{"number":0,"title":""}', ''
 );
+
+INSERT INTO users (name, email, password_hash, role) VALUES
+(
+  'Bishop Thompson',
+  'bishop@ikejaward.org',
+  '$2b$10$9miwPy2FGzsbBVuEBoVQqux/z4h8kKpd/NylKVIcWz8CAk.Gqb4qG',
+  'bishopric'
+)
+ON CONFLICT (email) DO NOTHING;
