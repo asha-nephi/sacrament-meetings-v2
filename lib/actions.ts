@@ -1,14 +1,77 @@
 "use server";
 
+import { AuthError } from "next-auth";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { auth, signIn, signOut } from "@/auth";
 import {
   addMeeting,
   updateMeeting as updateMeetingInDb,
   deleteMeeting as deleteMeetingInDb,
   type MeetingInput,
 } from "@/lib/meetings-db";
+
+async function requireBishopricSession() {
+  const session = await auth();
+  if (!session?.user) {
+    throw new Error("Authentication required to manage sacrament meetings.");
+  }
+  return session;
+}
+
+function sanitizeRedirectPath(raw: FormDataEntryValue | null): string {
+  if (typeof raw !== "string" || raw.trim() === "") {
+    return "/meetings";
+  }
+  if (raw.startsWith("/") && !raw.startsWith("//")) {
+    return raw;
+  }
+  try {
+    const parsed = new URL(raw);
+    if (
+      (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+      parsed.pathname.startsWith("/") &&
+      !parsed.pathname.startsWith("//")
+    ) {
+      return `${parsed.pathname}${parsed.search}`;
+    }
+  } catch {
+    // ignore malformed URLs
+  }
+  return "/meetings";
+}
+
+export async function authenticate(
+  _prevState: string | undefined,
+  formData: FormData,
+): Promise<string | undefined> {
+  const email = formData.get("email");
+  const password = formData.get("password");
+  const redirectTo = sanitizeRedirectPath(formData.get("callbackUrl"));
+
+  try {
+    await signIn("credentials", {
+      email,
+      password,
+      redirectTo,
+    });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      switch (error.type) {
+        case "CredentialsSignin":
+          return "Invalid email or password.";
+        default:
+          return "Something went wrong. Please try again.";
+      }
+    }
+    throw error;
+  }
+}
+
+export async function signOutAction(): Promise<void> {
+  await signOut({ redirectTo: "/" });
+}
 
 export type State = {
   message?: string | null;
@@ -137,6 +200,8 @@ export async function createMeeting(
   _prevState: State,
   formData: FormData,
 ): Promise<State> {
+  await requireBishopricSession();
+
   const parsed = MeetingFormSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
@@ -171,6 +236,8 @@ export async function updateMeeting(
   _prevState: State,
   formData: FormData,
 ): Promise<State> {
+  await requireBishopricSession();
+
   const parsed = MeetingFormSchema.safeParse(Object.fromEntries(formData));
 
   if (!parsed.success) {
@@ -206,6 +273,8 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+  await requireBishopricSession();
+
   try {
     await deleteMeetingInDb(id);
   } catch (error) {

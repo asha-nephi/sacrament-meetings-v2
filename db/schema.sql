@@ -16,3 +16,12 @@ CREATE TABLE IF NOT EXISTS meetings (
   closing_hymn   JSONB         NOT NULL,
   closing_prayer VARCHAR(255)  NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS users (
+  id            SERIAL        PRIMARY KEY,
+  name          VARCHAR(255)  NOT NULL,
+  email         VARCHAR(255)  NOT NULL UNIQUE,
+  password_hash TEXT          NOT NULL,
+  role          VARCHAR(50)   NOT NULL DEFAULT 'bishopric',
+  created_at    TIMESTAMPTZ   NOT NULL DEFAULT NOW()
+);

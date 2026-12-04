@@ -1,5 +1,14 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { WARD_NAME } from "@/lib/config";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: `${WARD_NAME} | Sacrament Meetings`,
+  },
+  description: `Find this Sunday's sacrament meeting program or browse past and upcoming meetings for ${WARD_NAME}.`,
+};
 
 export default function Home() {
   return (

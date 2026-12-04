@@ -1,9 +1,15 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import MeetingForm from "@/components/MeetingForm";
 import { updateMeeting } from "@/lib/actions";
 import { getMeetingById } from "@/lib/meetings-db";
 import { meetingToFormValues } from "@/lib/meeting-form";
+
+export const metadata: Metadata = {
+  title: "Edit Meeting",
+  description: "Update an existing ward sacrament meeting program.",
+};
 
 async function EditMeetingContent({
   params,
